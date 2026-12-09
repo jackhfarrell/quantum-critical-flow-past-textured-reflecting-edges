@@ -16,7 +16,7 @@ MIRROR_LINES = {
     10: (GREEN, (0, (4, 2)), r"Dirac, $\ell_{\mathrm{mfp}}T=10$"),
     100: (RED, (0, (1.2, 2)), r"Dirac, $\ell_{\mathrm{mfp}}T=100$"),
 }
-OPEN = {"ls": "none", "mfc": "white", "mew": 1.1, "ms": 4.8, "zorder": 5}
+OPEN = {"ls": "none", "mfc": "white", "zorder": 5}
 
 
 def save(fig, name):
