@@ -13,7 +13,8 @@ channel solve, so it makes a quick first check. From the repository root, run
 make fig-dirac-edges
 ```
 
-and Make will install the locked environment, [holograpy v0.1.0](https://github.com/jackhfarrell/holograpy/tree/v0.1.0) included, along the way.
+and Make will install the locked environment, using the sibling `../holograpy` checkout
+on the local `prb-observables` branch for the fixed-density calculation.
 
 `make all` builds every figure and dataset. Each `fig-*` target has a `data-*` counterpart
 that writes its arrays to `data/figures/`, from which the script of the same name in

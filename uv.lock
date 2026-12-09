@@ -58,12 +58,24 @@ wheels = [
 
 [[package]]
 name = "holograpy"
-version = "0.1.0"
-source = { git = "https://github.com/jackhfarrell/holograpy.git?tag=v0.1.0#1ddb642d953d9b3b8dd764db1f98da628d9663d6" }
+source = { editable = "../holograpy" }
 dependencies = [
     { name = "numba" },
     { name = "numpy" },
     { name = "scipy" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numba", specifier = ">=0.61" },
+    { name = "numpy", specifier = ">=2.2" },
+    { name = "scipy", specifier = ">=1.15" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8" },
+    { name = "ruff", specifier = ">=0.12" },
 ]
 
 [[package]]
@@ -213,7 +225,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "holograpy", git = "https://github.com/jackhfarrell/holograpy.git?tag=v0.1.0" },
+    { name = "holograpy", editable = "../holograpy" },
     { name = "matplotlib", specifier = "==3.11.2" },
     { name = "numba", specifier = "==0.68.1" },
     { name = "numpy", specifier = "==2.3.5" },

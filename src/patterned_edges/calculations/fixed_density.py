@@ -4,14 +4,11 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 
 import holograpy as hp
 import numpy as np
-from holograpy.spectral._maxwell import _transport_geometry
 from scipy.interpolate import PchipInterpolator
 from scipy.optimize import brentq
-from scipy.special import roots_legendre
 
 from ..paths import DATA, read_json, write_json
 from . import charged_transport as wavelength
@@ -84,31 +81,6 @@ def spectral(T, fine=False):
     }
 
 
-def observed_density(background):
-    """Charge per mean channel width, integrated at the horizon, where the
-    conserved flux gives the same total as at the AdS boundary.
-    """
-    grid = background.grid
-    edges = np.asarray(grid.channel.transverse_breaks) * (grid.width / 2)
-    lo, hi = edges[:-1], edges[1:]
-    nodes, weights = roots_legendre(16)
-    half_patch = (hi - lo)[:, None] / 2
-    y = ((lo + hi)[:, None] / 2 + half_patch * nodes).ravel()
-    quadrature = (half_patch * weights).ravel()
-    sample = SimpleNamespace(
-        x=grid.x, Dx=grid.Dx, r=np.array([0.0]), y=y, logical_y=2 * y / grid.width
-    )
-    # The tagged solver's internal interpolator includes the warped-map Jacobian
-    horizon, fields = _transport_geometry(
-        background.problem, background.fields, 1, 1, len(grid.x), target_grid=sample
-    )
-    log_z, log_x, log_y, log_v = fields[[1, 2, 3, 7], 0]
-    p = background.parameters
-    rho_ref = p.mu / (p.gF2 * background.problem.reference.zh)
-    charge = rho_ref * horizon.h[:, None] * np.exp((log_x + log_y) / 2 + log_v - log_z)
-    return (charge.mean(axis=0) @ quadrature) * (2 if grid.half else 1) / grid.width
-
-
 def resolved(T, k, degree, amplitude=A):
     """Tune mu to the target density before comparing two transport resolutions."""
     nx = 17
@@ -161,7 +133,7 @@ def resolved(T, k, degree, amplitude=A):
             [T, mu, k, W],
             rtol=1e-12,
         )
-        charge = observed_density(background)
+        charge = background.mean_charge_density()
         trace.append({"mu": mu, "charge": charge, "folder": str(folder)})
         if abs(charge / TARGET - 1) < 2e-9:
             break
