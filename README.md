@@ -13,8 +13,10 @@ channel solve, so it makes a quick first check. From the repository root, run
 make fig-dirac-edges
 ```
 
-and Make will install the locked environment, using the sibling `../holograpy` checkout
-on the local `prb-observables` branch for the fixed-density calculation.
+and Make will use `uv` to install the locked environment. Before running Make, ensure
+that the sibling `../holograpy` checkout exists and is on the local `prb-observables`
+branch, since `uv` installs it in editable mode and its `Background` method provides
+the mean charge density for the fixed-density calculation.
 
 `make all` builds every figure and dataset. Each `fig-*` target has a `data-*` counterpart
 that writes its arrays to `data/figures/`, from which the script of the same name in
