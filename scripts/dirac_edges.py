@@ -1,4 +1,4 @@
-"""Supplement Fig. S3."""
+"""Plot the slip exponent for the four reflecting Dirac edges."""
 
 import revtex as rt
 from style import load, plt, save
@@ -10,7 +10,7 @@ def dirac_edges(data):
     fig = plt.figure(figsize=(rt.SINGLE_COLUMN, 1.9))
     ax = fig.add_axes([0.16, 0.22, 0.8, 0.72])
     for value in (1, 4):
-        ax.axhline(value, color="0.65", lw=0.8, ls=":", zorder=0)
+        ax.axhline(value, color="0.65", lw=rt.GUIDE_WIDTH, ls=":", zorder=0)
     labels = (r"$\theta=0$", r"$\pi/6$", r"$\pi/3$", r"$0.45\pi$")
     for color, label, exponent in zip(
         rt.trace_colors(4, "flare"), labels, data["exponent"], strict=True

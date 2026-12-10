@@ -1,4 +1,4 @@
-"""RevTeX fonts and margins at a fixed column width."""
+"""Fonts and margins for a REVTeX column."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 SINGLE_COLUMN = 3.375
+GUIDE_WIDTH = 0.8
 
 
 def apply_style(
@@ -46,6 +47,8 @@ def apply_style(
             "font.serif": ["Computer Modern Roman", "CMU Serif", "DejaVu Serif"],
             "mathtext.fontset": "cm",
             "lines.linewidth": 1.5,
+            "lines.markersize": 4.5,
+            "lines.markeredgewidth": 1.0,
             "axes.prop_cycle": mpl.cycler(color=trace_colors(10)),
             "axes.linewidth": 0.7,
             "axes.spines.left": True,
@@ -70,10 +73,10 @@ def apply_style(
 
 
 def trace_colors(n: int, name: str = "muted"):
-    """Sample Seaborn's muted palette for distinct curves or flare and rocket for ordered ones."""
+    """Use Seaborn's muted palette for categorical traces by default."""
     import seaborn as sns
 
-    if name not in ("muted", "flare", "rocket"):
+    if name not in ("deep", "muted", "flare", "rocket"):
         raise ValueError(f"unsupported trace palette: {name!r}")
     return sns.color_palette(name, n_colors=n)
 

@@ -1,15 +1,16 @@
-"""Supplement Fig. S6."""
+"""Plot the resolved charged channels and their predictions for Fig. 4."""
 
 import revtex as rt
-from style import BLUE, OPEN, ORANGE, PURPLE, load, plt, save
+from matplotlib.legend_handler import HandlerTuple
+from style import BLUE, OPEN, ORANGE, load, plt, save
 
 
 def resolved(data):
     """Compare resolved charged strips with the clean response."""
     k = data["resolved_k_over_T"]
-    fig = plt.figure(figsize=(rt.SINGLE_COLUMN, 3.4))
-    top = fig.add_axes([0.16, 0.60, 0.8, 0.37])
-    bottom = fig.add_axes([0.16, 0.11, 0.8, 0.37])
+    fig = plt.figure(figsize=(rt.SINGLE_COLUMN, 3.65))
+    top = fig.add_axes([0.16, 0.62, 0.8, 0.345])
+    bottom = fig.add_axes([0.16, 0.10, 0.8, 0.345])
     top.axhline(data["curve_incoherent"][0], color=ORANGE)
     top.plot(data["curve_k_over_T"], data["curve_drift"], color=BLUE)
     top.plot(k, data["resolved_incoherent"], "s", mec=ORANGE, **OPEN)
@@ -24,23 +25,34 @@ def resolved(data):
         ylabel="Relative to classical",
     )
     top.set_yticks([0, 0.5, 1], ["0", "0.5", "1"])
-    for j, (color, marker, wave, x, y) in enumerate(
-        ((BLUE, "o", 8, 1.06, 0.42), (PURPLE, "s", 16, 1.30, 0.068))
-    ):
-        bottom.semilogy(
+    colors = rt.trace_colors(2, "flare")
+    handles = []
+    for j, (color, marker) in enumerate(zip(colors, ("o", "s"), strict=True)):
+        (curve,) = bottom.semilogy(
             data["density_curve_temperature"],
             data["density_curve_resistance"][j],
             color=color,
         )
-        bottom.semilogy(
+        (points,) = bottom.semilogy(
             data["density_resolved_temperature"],
             data["density_resolved_resistance"][j],
             marker,
             mec=color,
             **OPEN,
         )
-        bottom.text(x, y, rf"$k={wave}T_0$", color=color)
-    bottom.axvline(data["crossing"].item(), color="0.55", ls=":", lw=0.9, zorder=0)
+        handles.append((curve, points))
+    bottom.legend(
+        handles,
+        (r"$k=8T_0$", r"$k=16T_0$"),
+        handler_map={tuple: HandlerTuple(ndivide=1)},
+        loc="upper left",
+        fontsize=8,
+        handlelength=2,
+        borderaxespad=0.75,
+        labelspacing=0.2,
+        frameon=False,
+    )
+    bottom.axvline(data["crossing"], color="0.55", ls=":", lw=rt.GUIDE_WIDTH, zorder=0)
     bottom.set(
         xlim=(0.97, 2.03),
         ylim=(0.02, 5),

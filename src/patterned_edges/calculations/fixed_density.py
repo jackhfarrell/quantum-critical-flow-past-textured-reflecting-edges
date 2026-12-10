@@ -28,6 +28,37 @@ def flat_charge(T, mu):
     return mu / (p.gF2 * hp.RNReference.from_parameters(p).zh)
 
 
+def mean_charge_density(background):
+    """Integrate the conserved radial Maxwell flux per projected strip area."""
+    background.require_accepted()
+    p = background.parameters
+    if p.mu == 0:
+        return 0.0
+
+    grid = background.grid
+    edges = np.asarray(grid.channel.transverse_breaks)
+    midpoints = (edges[:-1] + edges[1:]) / 2
+    half_spans = np.diff(edges) / 2
+    nodes, weights = roots_legendre(16)
+    # Integrate each transverse patch separately to resolve the grid near the wall
+    logical_y = (midpoints[:, None] + half_spans[:, None] * nodes).ravel()
+    sample = SimpleNamespace(
+        x=grid.x,
+        Dx=grid.Dx,
+        r=np.array([0.0]),
+        y=grid.width * logical_y / 2,
+        logical_y=logical_y,
+    )
+    horizon, fields = _transport_geometry(
+        background.problem, background.fields, 1, 1, len(grid.x), target_grid=sample
+    )
+    log_z, log_x, log_y, log_v = fields[[1, 2, 3, 7], 0]
+    rho_ref = p.mu / (p.gF2 * background.problem.reference.zh)
+    flux = rho_ref * horizon.h[:, None] * np.exp((log_x + log_y) / 2 + log_v - log_z)
+    quadrature = (half_spans[:, None] * weights).ravel() / (edges[-1] - edges[0])
+    return float(flux.mean(axis=0) @ quadrature)
+
+
 TARGET = flat_charge(1, 5)
 
 
@@ -84,31 +115,6 @@ def spectral(T, fine=False):
     }
 
 
-def observed_density(background):
-    """Charge per mean channel width, integrated at the horizon, where the
-    conserved flux gives the same total as at the AdS boundary.
-    """
-    grid = background.grid
-    edges = np.asarray(grid.channel.transverse_breaks) * (grid.width / 2)
-    lo, hi = edges[:-1], edges[1:]
-    nodes, weights = roots_legendre(16)
-    half_patch = (hi - lo)[:, None] / 2
-    y = ((lo + hi)[:, None] / 2 + half_patch * nodes).ravel()
-    quadrature = (half_patch * weights).ravel()
-    sample = SimpleNamespace(
-        x=grid.x, Dx=grid.Dx, r=np.array([0.0]), y=y, logical_y=2 * y / grid.width
-    )
-    # The tagged solver's internal interpolator includes the warped-map Jacobian
-    horizon, fields = _transport_geometry(
-        background.problem, background.fields, 1, 1, len(grid.x), target_grid=sample
-    )
-    log_z, log_x, log_y, log_v = fields[[1, 2, 3, 7], 0]
-    p = background.parameters
-    rho_ref = p.mu / (p.gF2 * background.problem.reference.zh)
-    charge = rho_ref * horizon.h[:, None] * np.exp((log_x + log_y) / 2 + log_v - log_z)
-    return (charge.mean(axis=0) @ quadrature) * (2 if grid.half else 1) / grid.width
-
-
 def resolved(T, k, degree, amplitude=A):
     """Tune mu to the target density before comparing two transport resolutions."""
     nx = 17
@@ -149,7 +155,7 @@ def resolved(T, k, degree, amplitude=A):
         checks = read_json(folder / "checks.json")
         if not checks["root_converged"] or not checks["accepted_background"]:
             raise ValueError(f"Equilibrium audit failed at {folder}")
-        background = hp.load_background(folder / "background.npz").require_accepted()
+        background = hp.load_background(folder / "background.npz")
         parameters = background.parameters
         np.testing.assert_allclose(
             [
@@ -161,7 +167,7 @@ def resolved(T, k, degree, amplitude=A):
             [T, mu, k, W],
             rtol=1e-12,
         )
-        charge = observed_density(background)
+        charge = mean_charge_density(background)
         trace.append({"mu": mu, "charge": charge, "folder": str(folder)})
         if abs(charge / TARGET - 1) < 2e-9:
             break

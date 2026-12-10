@@ -1,23 +1,22 @@
-# Patterned edges and the nonlocal viscosity of electron fluids
+# Quantum critical flow past textured reflecting edges
 
-This is the code behind the [Letter and Supplemental Material](https://arxiv.org/abs/2612.02626),
-which compare the drag that patterned walls exert on holographic and Dirac fluids.
+This repository contains the code and numerical data I used for
+*Quantum critical flow past textured reflecting edges*. The
+[first commit](https://github.com/jackhfarrell/quantum-critical-flow-past-textured-reflecting-edges/tree/b7379d6c6ed0188aedfe87688e0c1baabbb651d8)
+contains the materials for the earlier version, *Patterned edges and the nonlocal
+viscosity of electron fluids*.
 
-## Reproducing the results
-
-You will need Python 3.12, Git, Make, and [uv](https://docs.astral.sh/uv/), and the figures
-also need LaTeX with `type1cm`, `cm-super`, and `dvipng`. Supplement Fig. S3 needs no
-channel solve, so it makes a quick first check. From the repository root, run
+With Python 3.12, Git, Make, [uv](https://docs.astral.sh/uv/), and LaTeX with
+`type1cm`, `cm-super`, and `dvipng`, run
 
 ```sh
-make fig-dirac-edges
+make all
 ```
 
-and Make will install the locked environment, [holograpy v0.1.0](https://github.com/jackhfarrell/holograpy/tree/v0.1.0) included, along the way.
+The build installs `holograpy` v0.1.0 from GitHub, then writes the
+seven figures to `figures/` and their arrays, table data, and numerical checks
+to `data/`. For a quick check that needs no channel solve, run `make fig-dirac-edges`.
 
-`make all` builds every figure and dataset. Each `fig-*` target has a `data-*` counterpart
-that writes its arrays to `data/figures/`, from which the script of the same name in
-`scripts/` draws the PDF, and `make tables` and `make quoted-numbers`
-write `data/supplement-tables.json` and `data/quoted-numbers.txt`. Most of the time goes
-into resolving the channel backgrounds, but reruns reuse the checkpoints in `results/`,
-which are grouped by a hash of the solver source.
+To repeat the simulations, run `make recompute`. This can take hours and uses
+checkpoints in `results/` when available. The new data and figures go in
+`data/recomputed/` and `figures/recomputed/`.

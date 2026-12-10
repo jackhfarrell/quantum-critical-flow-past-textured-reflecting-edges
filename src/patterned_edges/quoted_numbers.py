@@ -1,4 +1,4 @@
-"""Numbers and checks quoted in the Letter and supplement."""
+"""Numerical checks and estimates for the manuscript."""
 
 import numpy as np
 from numpy.polynomial.chebyshev import chebval
@@ -13,7 +13,7 @@ from .paths import read_json
 
 
 def metric_check():
-    """Compare the two gauges at 301 depths for the waves in Letter Fig. 1(a)."""
+    """Compare the two gauges at 301 depths for the profiles in Fig. 2(a)."""
     import holograpy as hp
 
     depth = np.linspace(0, 1, 301)

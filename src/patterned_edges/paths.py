@@ -1,21 +1,22 @@
 """Output paths and safe file writes."""
 
 import json
+import os
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from holograpy import KERNEL_SOURCE_DIGEST
 
-DATA = Path("data")
+DATA = Path(os.environ.get("PAPER_DATA_DIR", "data"))
 FIGURE_DATA = DATA / "figures"
-FIGURES = Path("figures")
+FIGURES = Path(os.environ.get("PAPER_FIGURES_DIR", "figures"))
 RESULTS = Path("results") / KERNEL_SOURCE_DIGEST
 
 
 @contextmanager
 def staged_file(path):
-    """Yield a temporary path beside the destination so a failed run leaves the old file intact."""
+    """Replace the destination only after the writer closes the temporary file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(
@@ -24,7 +25,7 @@ def staged_file(path):
         temporary = Path(handle.name)
     try:
         yield temporary
-        # NamedTemporaryFile is private to its owner, but the outputs need not be
+        # Make the completed reports readable by collaborators
         temporary.chmod(0o644)
         temporary.replace(path)
     finally:

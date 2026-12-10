@@ -6,13 +6,10 @@ from importlib import import_module
 
 from .paths import DATA, FIGURE_DATA, staged_file
 
-# Each stem is a filename that the Letter or Supplemental Material includes
 FIGURES = {
     "clean_response": "clean_response",
     "freezeout": "freezeout",
     "walls": "walls",
-    "response": "planar_response",
-    "slip": "slip",
     "dirac_edges": "dirac_edges",
     "wall-axion-drag": "wall_axion_drag",
     "resolved": "resolved",

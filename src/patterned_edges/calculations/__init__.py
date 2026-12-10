@@ -1,1 +1,1 @@
-"""Numerical calculations for the Letter and supplement."""
+"""Channel equilibria, horizon transport, and their classical limits."""

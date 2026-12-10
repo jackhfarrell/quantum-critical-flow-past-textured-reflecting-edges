@@ -1,0 +1,568 @@
+{
+  "rho": 23.18990004612439,
+  "amplitude": 0.003,
+  "width": 6,
+  "crossing": 1.6607042078062466,
+  "viscous_ratio": 8.0,
+  "comparison_grid_ratio_at_1p67": 1.014877156652002,
+  "prediction": [
+    {
+      "T": 1,
+      "mu": 5.0,
+      "rho": 23.18990004612439,
+      "C": [
+        0.16113083024028763,
+        0.03363035575933653
+      ],
+      "ratio": 0.2087145936577438
+    },
+    {
+      "T": 1.2,
+      "mu": 4.356071336503785,
+      "rho": 23.189900046124386,
+      "C": [
+        0.2995952888340864,
+        0.11400310922337493
+      ],
+      "ratio": 0.38052370471856445
+    },
+    {
+      "T": 1.4,
+      "mu": 3.823457945541602,
+      "rho": 23.189900046124393,
+      "C": [
+        0.516543455855579,
+        0.3178598143248371
+      ],
+      "ratio": 0.6153592901459735
+    },
+    {
+      "T": 1.5,
+      "mu": 3.5952333394888503,
+      "rho": 23.18990004612439,
+      "C": [
+        0.6585847658734455,
+        0.4965617148363319
+      ],
+      "ratio": 0.7539829959136222
+    },
+    {
+      "T": 1.6,
+      "mu": 3.3893544217878495,
+      "rho": 23.189900046124393,
+      "C": [
+        0.8242736315361465,
+        0.7450919639489071
+      ],
+      "ratio": 0.9039376433288621
+    },
+    {
+      "T": 1.65,
+      "mu": 3.294045039534237,
+      "rho": 23.189900046124386,
+      "C": [
+        0.9162311990040867,
+        0.9004501778656334
+      ],
+      "ratio": 0.982776158293227
+    },
+    {
+      "T": 1.66,
+      "mu": 3.275556044198578,
+      "rho": 23.18990004612439,
+      "C": [
+        0.9353375371961388,
+        0.934273588713707
+      ],
+      "ratio": 0.9988624978255217
+    },
+    {
+      "T": 1.67,
+      "mu": 3.257252683185468,
+      "rho": 23.189900046124386,
+      "C": [
+        0.9546971760735269,
+        0.9690840199677091
+      ],
+      "ratio": 1.0150695364506601
+    },
+    {
+      "T": 1.7,
+      "mu": 3.2034340317833174,
+      "rho": 23.18990004612439,
+      "C": [
+        1.0142635661960477,
+        1.0790596151922198
+      ],
+      "ratio": 1.0638848235860299
+    },
+    {
+      "T": 1.8,
+      "mu": 3.035206643120936,
+      "rho": 23.189900046124396,
+      "C": [
+        1.228751231700167,
+        1.5128794695968588
+      ],
+      "ratio": 1.231233329063326
+    },
+    {
+      "T": 2,
+      "mu": 2.743779674809583,
+      "rho": 23.189900046124393,
+      "C": [
+        1.7310291404921323,
+        2.7365734202417364
+      ],
+      "ratio": 1.5808939065368521
+    }
+  ],
+  "direct": [
+    {
+      "T": 1,
+      "ratio": 0.20879547831077963,
+      "coarse": {
+        "T": 1.0,
+        "k": 8,
+        "degree": 14,
+        "trace": [
+          {
+            "mu": 5.0,
+            "charge": 23.189848201780112,
+            "folder": "results/charged_roughness_wavelength/W6_a0.003_b0_p14_x17_k8_T1_layers"
+          },
+          {
+            "mu": 5.000009500462047,
+            "charge": 23.189900046063613,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1_k8_p14/step1/W6_a0.003_b0_p14_x17_k8_muT5.00001_T1_layers"
+          }
+        ],
+        "transport": {
+          "k": 8,
+          "amplitude": 0.003,
+          "degree": 14,
+          "nx": 17,
+          "current": 689956.6969000445,
+          "C": 0.16104070242426824,
+          "per_length": 1.4493663218184144e-06,
+          "accepted_background": true,
+          "power_error": 8.875704615718405e-10,
+          "heldout_current_error": 1.02873265461767e-12,
+          "momentum_defect": 0.00011604481633476619
+        },
+        "mesh_change": 6.578533273682297e-10,
+        "independent": {
+          "C": 0.16104070212113164,
+          "power_error": 1.3007994681402124e-10,
+          "iterations": 7
+        }
+      },
+      "fine": {
+        "T": 1.0,
+        "k": 16,
+        "degree": 14,
+        "trace": [
+          {
+            "mu": 5.0,
+            "charge": 23.18969161605477,
+            "folder": "results/charged_roughness_wavelength/W6_a0.003_b0_p14_x17_k16_T1_layers"
+          },
+          {
+            "mu": 5.000038194753808,
+            "charge": 23.18990004478525,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1_k16_p14/step1/W6_a0.003_b0_p14_x17_k16_muT5.00004_T1_layers"
+          }
+        ],
+        "transport": {
+          "k": 16,
+          "amplitude": 0.003,
+          "degree": 14,
+          "nx": 17,
+          "current": 3304461.8709275164,
+          "C": 0.033624570490179015,
+          "per_length": 3.0262113441161114e-07,
+          "accepted_background": true,
+          "power_error": 1.9718101795795917e-07,
+          "heldout_current_error": 2.992273095969722e-12,
+          "momentum_defect": 0.00430226934446474
+        },
+        "mesh_change": 3.0369512438177537e-07,
+        "independent": {
+          "C": 0.03362457635380843,
+          "power_error": 5.858075136089269e-10,
+          "iterations": 7
+        }
+      }
+    },
+    {
+      "T": 1.6,
+      "ratio": 0.9040427844376088,
+      "coarse": {
+        "T": 1.6,
+        "k": 8,
+        "degree": 12,
+        "trace": [
+          {
+            "mu": 3.3893544217878495,
+            "charge": 23.189872839072564,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.6_k8_p12/step0/W6_a0.003_b0_p12_x17_k8_muT2.11835_T1.6_layers"
+          },
+          {
+            "mu": 3.3893582450393094,
+            "charge": 23.189900046098813,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.6_k8_p12/step1/W6_a0.003_b0_p12_x17_k8_muT2.11835_T1.6_layers"
+          }
+        ],
+        "transport": {
+          "k": 8,
+          "amplitude": 0.003,
+          "degree": 12,
+          "nx": 17,
+          "current": 134980.91005511774,
+          "C": 0.8231616683110249,
+          "per_length": 7.408455014799224e-06,
+          "accepted_background": true,
+          "power_error": 3.423541894420623e-09,
+          "heldout_current_error": 5.6288307348495437e-14,
+          "momentum_defect": 0.00026671458304907385
+        },
+        "mesh_change": -4.79516004681102e-09,
+        "independent": {
+          "C": 0.8231616856720405,
+          "power_error": 1.6209145137224823e-11,
+          "iterations": 8
+        }
+      },
+      "fine": {
+        "T": 1.6,
+        "k": 16,
+        "degree": 12,
+        "trace": [
+          {
+            "mu": 3.3893544217878495,
+            "charge": 23.18973640416173,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.6_k16_p12/step0/W6_a0.003_b0_p12_x17_k16_muT2.11835_T1.6_layers"
+          },
+          {
+            "mu": 3.389377417457378,
+            "charge": 23.189900045106864,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.6_k16_p12/step1/W6_a0.003_b0_p12_x17_k16_muT2.11836_T1.6_layers"
+          }
+        ],
+        "transport": {
+          "k": 16,
+          "amplitude": 0.003,
+          "degree": 12,
+          "nx": 17,
+          "current": 149308.0995487258,
+          "C": 0.7441733666622062,
+          "per_length": 6.697560299959856e-06,
+          "accepted_background": true,
+          "power_error": 1.1991292514501595e-08,
+          "heldout_current_error": 3.109668078593586e-11,
+          "momentum_defect": 0.009758273858649885
+        },
+        "mesh_change": -1.695042295413174e-08,
+        "independent": {
+          "C": 0.744173467306556,
+          "power_error": 8.690492769858338e-11,
+          "iterations": 9
+        }
+      }
+    },
+    {
+      "T": 1.65,
+      "ratio": 0.9827754225061951,
+      "coarse": {
+        "T": 1.65,
+        "k": 8,
+        "degree": 12,
+        "trace": [
+          {
+            "mu": 3.294045039534237,
+            "charge": 23.189874382919697,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.65_k8_p12/step0/W6_a0.003_b0_p12_x17_k8_muT1.99639_T1.65_layers"
+          },
+          {
+            "mu": 3.294048558788404,
+            "charge": 23.18990004610095,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.65_k8_p12/step1/W6_a0.003_b0_p12_x17_k8_muT1.99639_T1.65_layers"
+          }
+        ],
+        "transport": {
+          "k": 8,
+          "amplitude": 0.003,
+          "degree": 12,
+          "nx": 17,
+          "current": 121443.93585145663,
+          "C": 0.9149169148059889,
+          "per_length": 8.234252233253899e-06,
+          "accepted_background": true,
+          "power_error": 6.222952153578376e-09,
+          "heldout_current_error": 9.563239089516173e-12,
+          "momentum_defect": 0.0006888852349467017
+        },
+        "mesh_change": -7.514437072586588e-09,
+        "independent": {
+          "C": 0.914916936220825,
+          "power_error": 2.595701431573616e-13,
+          "iterations": 8
+        }
+      },
+      "fine": {
+        "T": 1.65,
+        "k": 16,
+        "degree": 12,
+        "trace": [
+          {
+            "mu": 3.294045039534237,
+            "charge": 23.189740809421334,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.65_k16_p12/step0/W6_a0.003_b0_p12_x17_k16_muT1.99639_T1.65_layers"
+          },
+          {
+            "mu": 3.2940668760288414,
+            "charge": 23.189900045150264,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.65_k16_p12/step1/W6_a0.003_b0_p12_x17_k16_muT1.9964_T1.65_layers"
+          }
+        ],
+        "transport": {
+          "k": 16,
+          "amplitude": 0.003,
+          "degree": 12,
+          "nx": 17,
+          "current": 123572.41855088319,
+          "C": 0.8991578575065202,
+          "per_length": 8.092420717558683e-06,
+          "accepted_background": true,
+          "power_error": 9.27401966333008e-09,
+          "heldout_current_error": 5.494071864120542e-11,
+          "momentum_defect": 0.011569374192807177
+        },
+        "mesh_change": -4.73956718316515e-09,
+        "independent": {
+          "C": 0.8991579806013231,
+          "power_error": 5.801359392876293e-12,
+          "iterations": 10
+        }
+      }
+    },
+    {
+      "T": 1.67,
+      "ratio": 1.014785346272519,
+      "coarse": {
+        "T": 1.67,
+        "k": 8,
+        "degree": 14,
+        "trace": [
+          {
+            "mu": 3.2572560878727934,
+            "charge": 23.189900044334305,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.67_k8_p14/step0/W6_a0.003_b0_p14_x17_k8_muT1.95045_T1.67_layers"
+          }
+        ],
+        "transport": {
+          "k": 8,
+          "amplitude": 0.003,
+          "degree": 14,
+          "nx": 17,
+          "current": 116553.12390356825,
+          "C": 0.9533087350197523,
+          "per_length": 8.579778615177771e-06,
+          "accepted_background": true,
+          "power_error": 1.6364996024975653e-09,
+          "heldout_current_error": 7.017164627143302e-12,
+          "momentum_defect": 0.00045296852206890275
+        },
+        "mesh_change": -2.4202000403761303e-09,
+        "independent": {
+          "C": 0.9533087373214674,
+          "power_error": 5.994316154556145e-12,
+          "iterations": 8
+        }
+      },
+      "fine": {
+        "T": 1.67,
+        "k": 16,
+        "degree": 14,
+        "trace": [
+          {
+            "mu": 3.2572740684454393,
+            "charge": 23.18990001901753,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.67_k16_p14/step0/W6_a0.003_b0_p14_x17_k16_muT1.95046_T1.67_layers"
+          }
+        ],
+        "transport": {
+          "k": 16,
+          "amplitude": 0.003,
+          "degree": 14,
+          "nx": 17,
+          "current": 114854.95364284469,
+          "C": 0.9674037347716364,
+          "per_length": 8.706633612944727e-06,
+          "accepted_background": true,
+          "power_error": 1.5567464872745518e-08,
+          "heldout_current_error": 5.578704165287718e-11,
+          "momentum_defect": 0.011408082541370386
+        },
+        "mesh_change": -1.945302885442146e-08,
+        "independent": {
+          "C": 0.9674038214470577,
+          "power_error": 9.161560399206792e-13,
+          "iterations": 11
+        }
+      }
+    },
+    {
+      "T": 1.8,
+      "ratio": 1.2306570543746125,
+      "coarse": {
+        "T": 1.8,
+        "k": 8,
+        "degree": 12,
+        "trace": [
+          {
+            "mu": 3.035206643120936,
+            "charge": 23.18987849334839,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.8_k8_p12/step0/W6_a0.003_b0_p12_x17_k8_muT1.68623_T1.8_layers"
+          },
+          {
+            "mu": 3.0352093926704278,
+            "charge": 23.18990004610507,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.8_k8_p12/step1/W6_a0.003_b0_p12_x17_k8_muT1.68623_T1.8_layers"
+          }
+        ],
+        "transport": {
+          "k": 8,
+          "amplitude": 0.003,
+          "degree": 12,
+          "nx": 17,
+          "current": 90576.96938505096,
+          "C": 1.2267037842563229,
+          "per_length": 1.1040334058306905e-05,
+          "accepted_background": true,
+          "power_error": 2.990437009131597e-09,
+          "heldout_current_error": 1.68356439900208e-11,
+          "momentum_defect": 0.0006122313022872285
+        },
+        "mesh_change": -4.48668546759734e-09,
+        "independent": {
+          "C": 1.2267038324380577,
+          "power_error": 1.0337730671494683e-11,
+          "iterations": 11
+        }
+      },
+      "fine": {
+        "T": 1.8,
+        "k": 16,
+        "degree": 12,
+        "trace": [
+          {
+            "mu": 3.035206643120936,
+            "charge": 23.189753990514223,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.8_k16_p12/step0/W6_a0.003_b0_p12_x17_k16_muT1.68623_T1.8_layers"
+          },
+          {
+            "mu": 3.035225275854314,
+            "charge": 23.189900045284176,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T1.8_k16_p12/step1/W6_a0.003_b0_p12_x17_k16_muT1.68624_T1.8_layers"
+          }
+        ],
+        "transport": {
+          "k": 16,
+          "amplitude": 0.003,
+          "degree": 12,
+          "nx": 17,
+          "current": 73600.49581894267,
+          "C": 1.5096516657230763,
+          "per_length": 1.3586864991507686e-05,
+          "accepted_background": true,
+          "power_error": 1.1403603172865928e-08,
+          "heldout_current_error": 8.493949987808946e-11,
+          "momentum_defect": 0.009771956872802814
+        },
+        "mesh_change": -5.338258501907944e-09,
+        "independent": {
+          "C": 1.5096518253018527,
+          "power_error": 4.374167694720654e-12,
+          "iterations": 16
+        }
+      }
+    },
+    {
+      "T": 2,
+      "ratio": 1.5790887730523724,
+      "coarse": {
+        "T": 2.0,
+        "k": 8,
+        "degree": 12,
+        "trace": [
+          {
+            "mu": 2.743779674809583,
+            "charge": 23.1898828902463,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T2_k8_p12/step0/W6_a0.003_b0_p12_x17_k8_muT1.37189_T2_layers"
+          },
+          {
+            "mu": 2.743781669917647,
+            "charge": 23.189900046112005,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T2_k8_p12/step1/W6_a0.003_b0_p12_x17_k8_muT1.37189_T2_layers"
+          }
+        ],
+        "transport": {
+          "k": 8,
+          "amplitude": 0.003,
+          "degree": 12,
+          "nx": 17,
+          "current": 64311.63072266193,
+          "C": 1.7276985494314037,
+          "per_length": 1.5549286944882632e-05,
+          "accepted_background": true,
+          "power_error": 2.1970429919804246e-09,
+          "heldout_current_error": 3.659739178374366e-12,
+          "momentum_defect": 0.0009626394041426068
+        },
+        "mesh_change": 2.0407386891463375e-10,
+        "independent": {
+          "C": 1.7276986350971137,
+          "power_error": 6.335154623116068e-12,
+          "iterations": 9
+        }
+      },
+      "fine": {
+        "T": 2.0,
+        "k": 16,
+        "degree": 12,
+        "trace": [
+          {
+            "mu": 2.743779674809583,
+            "charge": 23.189770951434564,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T2_k16_p12/step0/W6_a0.003_b0_p12_x17_k16_muT1.37189_T2_layers"
+          },
+          {
+            "mu": 2.7437946876148334,
+            "charge": 23.189900045451875,
+            "folder": "results/charged_roughness_wavelength/fixed_density/T2_k16_p12/step1/W6_a0.003_b0_p12_x17_k16_muT1.3719_T2_layers"
+          }
+        ],
+        "transport": {
+          "k": 16,
+          "amplitude": 0.003,
+          "degree": 12,
+          "nx": 17,
+          "current": 40727.05209495461,
+          "C": 2.728189382625999,
+          "per_length": 2.455370444363399e-05,
+          "accepted_background": true,
+          "power_error": 2.7690323367579595e-09,
+          "heldout_current_error": 2.2553403589142818e-11,
+          "momentum_defect": 0.015937802358368083
+        },
+        "mesh_change": 3.847896445918764e-09,
+        "independent": {
+          "C": 2.7281895383655055,
+          "power_error": 3.872679954497471e-12,
+          "iterations": 13
+        }
+      }
+    }
+  ]
+}

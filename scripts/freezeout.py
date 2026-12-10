@@ -1,25 +1,34 @@
-"""Letter Fig. 2."""
+"""Plot the Gaussian-wall exponent and the single-ripple activation energy."""
 
 import revtex as rt
-from style import BLUE, MIRROR_LINES, PURPLE, load, plt, save
-
-LONG_PATH_LINES = {ell: MIRROR_LINES[ell] for ell in (10, 100)}
+from style import BLUE, GREEN, OPEN, ORANGE, load, plt, save
 
 
 def freezeout(data):
     """Show the Gaussian-wall exponent and the single-ripple slope against T/k."""
-    fig = plt.figure(figsize=(rt.SINGLE_COLUMN, 3.0))
-    top = fig.add_axes([0.17, 0.64, 0.79, 0.34])
-    bottom = fig.add_axes([0.17, 0.11, 0.79, 0.38])
+    fig = plt.figure(figsize=(rt.SINGLE_COLUMN, 3.55))
+    panel_height = 0.345
+    top = fig.add_axes([0.17, 0.635, 0.79, panel_height])
+    bottom = fig.add_axes([0.17, 0.10, 0.79, panel_height])
 
     xi = data["xi_T"]
     for value in (1, 4):
-        top.axhline(value, color="0.65", lw=0.7, ls=":", zorder=0)
-    top.semilogx(xi, data["exponent"][0], color=BLUE, label="Holographic", zorder=3)
-    for exponent, (color, style, label) in zip(
-        data["exponent"][1:], LONG_PATH_LINES.values(), strict=True
-    ):
-        top.semilogx(xi, exponent, color=color, ls=style, label=label)
+        top.axhline(value, color="0.65", lw=rt.GUIDE_WIDTH, ls=":", zorder=0)
+    top.semilogx(
+        xi, data["exponent_holographic"], color=BLUE, label="Holographic", zorder=3
+    )
+    ell_t = data["boltzmann_ell_T"].item()
+    top.semilogx(
+        xi,
+        data["exponent_boltzmann"],
+        "--",
+        color=ORANGE,
+        zorder=2.5,
+        label=rf"Boltzmann, $\ell T={ell_t}$",
+    )
+    top.semilogx(
+        xi, data["exponent_free"], "-.", color=GREEN, zorder=2, label="Free Dirac"
+    )
     top.set(
         xlim=(0.03, 1000),
         ylim=(-0.20, 4.55),
@@ -28,28 +37,42 @@ def freezeout(data):
         ylabel=r"$-\mathrm{d}\ln b/\mathrm{d}\ln T$",
     )
     top.set_xticks([0.1, 1, 10, 100, 1000], ["0.1", "1", "10", "100", "1000"])
-    top.legend(
-        loc="upper right",
-        fontsize=8,
-        handlelength=2,
-        borderaxespad=0.15,
-        borderpad=0.12,
-        labelspacing=0.13,
-        facecolor="white",
-        edgecolor="none",
-        framealpha=1,
-    )
 
     t, tt = data["T_over_k"], data["asymptotic_T_over_k"]
     bottom.plot(
-        tt, data["asymptotic_holographic"], color="0.55", lw=0.7, ls=":", zorder=1
+        tt,
+        data["asymptotic_holographic"],
+        color="0.55",
+        lw=rt.GUIDE_WIDTH,
+        ls=":",
+        zorder=1,
     )
     bottom.plot(
-        tt, data["asymptotic_free_mirror"], color="0.55", lw=0.7, ls=":", zorder=1
+        tt,
+        data["asymptotic_free_mirror"],
+        color="0.55",
+        lw=rt.GUIDE_WIDTH,
+        ls=":",
+        zorder=1,
     )
-    bottom.plot(t, data["activation_holographic"], color=BLUE, zorder=3)
-    bottom.plot(t, data["activation_free_mirror"], color="0.25", lw=1.2)
-    bottom.plot(t, data["activation_flat_edge"], color=PURPLE, ls="-.", lw=1.1)
+    bottom.plot(
+        t,
+        data["activation_holographic"],
+        color=BLUE,
+        ls="-",
+        label="Holographic",
+        zorder=3,
+    )
+    bottom.plot(
+        t,
+        data["activation_free_mirror"],
+        color=ORANGE,
+        ls="--",
+        label="Free Dirac mirror",
+    )
+    bottom.plot(
+        t, data["activation_flat_edge"], color=GREEN, ls="-.", label="Flat Dirac edge"
+    )
 
     resolved = data["resolved_T_over_k"]
     shown = resolved <= 1 / 4
@@ -58,16 +81,9 @@ def freezeout(data):
         data["activation_resolved"][shown],
         "o",
         mec=BLUE,
-        ms=4.0,
-        mew=1.0,
-        mfc="white",
-        ls="none",
-        zorder=5,
+        **OPEN,
     )
 
-    bottom.text(0.012, 0.648, "Holographic", color=BLUE, fontsize=8, va="bottom")
-    bottom.text(0.145, 0.575, "Flat Dirac edge", color=PURPLE, fontsize=8, va="bottom")
-    bottom.text(0.168, 0.458, "Free mirror", color="0.25", fontsize=8, va="bottom")
     bottom.set(
         xlim=(0, 0.25),
         ylim=(0.30, 0.72),
@@ -83,8 +99,18 @@ def freezeout(data):
     )
 
     top.text(0.035, 0.065, "(a)", transform=top.transAxes)
-    bottom.text(0.965, 0.935, "(b)", transform=bottom.transAxes, ha="right", va="top")
-    for ax in (top, bottom):
+    bottom.text(0.035, 0.065, "(b)", transform=bottom.transAxes)
+    for ax, legend_anchor in ((top, (1, 0.90)), (bottom, (0.90, 1))):
+        ax.legend(
+            loc="upper right",
+            bbox_to_anchor=legend_anchor,
+            fontsize=8,
+            handlelength=2,
+            borderaxespad=0.6,
+            borderpad=0.12,
+            labelspacing=0.13,
+            frameon=False,
+        )
         ax.minorticks_off()
         ax.yaxis.set_label_coords(-0.135, 0.5)
     save(fig, "freezeout")

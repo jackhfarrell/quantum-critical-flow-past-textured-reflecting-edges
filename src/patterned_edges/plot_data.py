@@ -8,13 +8,7 @@ from .edge_estimates import zigzag
 from .paths import DATA, read_json
 from .ripple_inverse import invert, measured_drag
 
-MEAN_FREE_PATHS = (response.MATCHED, 10, 100)
 DIRAC_ANGLES = (0, np.pi / 6, np.pi / 3, 0.45 * np.pi)
-
-
-def stress_curves(q, paths):
-    """Sample the normalized Dirac spectra on a common q/T grid in mean-free-path order."""
-    return np.array([response.kinetic_stress(ell)(q) for ell in paths])
 
 
 def clean_response():
@@ -28,7 +22,8 @@ def clean_response():
             for q in waves
         ]
     )
-    q = np.geomspace(0.1, 20, 400)
+    q = np.geomspace(0.01, 20, 500)
+    ell_t = 10
     x, drag = measured_drag()
     reconstructed_q = (x[:-1] + x[1:]) / 2
     reconstructed, tail = invert(x, drag, reconstructed_q)
@@ -38,26 +33,15 @@ def clean_response():
         "profile_waves": waves,
         "field": field,
         "q_over_T": q,
-        "holographic": response.holographic_stress()(q),
-        "dirac": stress_curves(q, (10, 100)),
+        # Convert S/(4 eta) with eta/w = 1/(4 pi T)
+        "holographic": q * response.holographic_stress()(q) / (2 * np.pi),
+        "boltzmann": q * response.relaxation_stress(q, ell_t) / (2 * response.ENTHALPY),
+        "free": q * response.free_stress(q) / (2 * response.ENTHALPY),
+        "boltzmann_ell_T": ell_t,
         "reconstructed_q_over_T": reconstructed_q,
         "reconstructed": reconstructed,
         "tail_bound": tail,
     }
-
-
-def gaussian_curves(stress, paths):
-    """Normalized drag and slip exponent at Gaussian walls.
-
-    The first curve comes from the supplied stress, in units of 4 eta, and each
-    of the others from a Dirac fluid at one of the mean free paths (thermal units).
-    """
-    xi = np.geomspace(0.03, 1000, 320)
-    spectra = [stress, *(response.kinetic_stress(ell) for ell in paths)]
-    curves = np.array(
-        [response.gaussian_wall(response.attenuation(s), xi) for s in spectra]
-    )
-    return {"xi_T": xi, "attenuation": curves[:, 0], "exponent": curves[:, 1]}
 
 
 def freezeout():
@@ -74,34 +58,42 @@ def freezeout():
     tt = np.linspace(0, 0.1, 50)
     x, drag = measured_drag()
     mid = (x[:-1] + x[1:]) / 2
-    return dict(
-        **gaussian_curves(stress, (10, 100)),
-        alpha=response.ALPHA,
-        T_over_k=1 / k_over_t,
-        activation_holographic=response.activation(holo, k_over_t),
-        activation_free_mirror=response.activation(free, k_over_t),
-        activation_flat_edge=response.activation(flat_edge, k_over_t),
-        asymptotic_T_over_k=tt,
-        asymptotic_holographic=response.ALPHA - 2.5 * tt,
-        asymptotic_free_mirror=0.5 - tt,
-        resolved_T_over_k=1 / mid,
-        activation_resolved=-np.diff(np.log(drag)) / np.diff(x),
+    xi = np.geomspace(0.03, 1000, 320)
+    ell_t = 100
+    boltzmann = response.attenuation(
+        lambda q: response.relaxation_stress(q, ell_t) / (response.ENTHALPY * ell_t)
     )
 
+    # Keep the thermal quadrature from allocating all momenta at once
+    def free_stress(q):
+        return np.concatenate(
+            [response.free_stress(block) for block in np.array_split(q, 32)]
+        )
 
-def planar_response():
-    """Sample the clean holographic and Dirac spectra on the same q/T grid."""
-    q = np.geomspace(0.02, 30, 500)
+    # Resolve the finest texture by extending the momentum grid
+    momentum_scale = 4
+    _, exponent_boltzmann = response.gaussian_wall(
+        lambda q: boltzmann(momentum_scale * q), momentum_scale * xi
+    )
     return {
-        "q_over_T": q,
-        "holographic": response.holographic_stress()(q),
-        "dirac": stress_curves(q, MEAN_FREE_PATHS),
+        "xi_T": xi,
+        "exponent_holographic": response.gaussian_wall(holo, xi)[1],
+        "exponent_boltzmann": exponent_boltzmann,
+        "exponent_free": response.gaussian_wall(response.attenuation(free_stress), xi)[
+            1
+        ],
+        "boltzmann_ell_T": ell_t,
+        "alpha": response.ALPHA,
+        "T_over_k": 1 / k_over_t,
+        "activation_holographic": response.activation(holo, k_over_t),
+        "activation_free_mirror": response.activation(free, k_over_t),
+        "activation_flat_edge": response.activation(flat_edge, k_over_t),
+        "asymptotic_T_over_k": tt,
+        "asymptotic_holographic": response.ALPHA - 2.5 * tt,
+        "asymptotic_free_mirror": 0.5 - tt,
+        "resolved_T_over_k": 1 / mid,
+        "activation_resolved": -np.diff(np.log(drag)) / np.diff(x),
     }
-
-
-def slip():
-    """Compare Gaussian-wall slip at the same mean free paths as the stress spectra."""
-    return gaussian_curves(response.holographic_stress(), MEAN_FREE_PATHS)
 
 
 def dirac_edges():

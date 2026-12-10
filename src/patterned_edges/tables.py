@@ -1,4 +1,4 @@
-"""Data for the six supplemental tables."""
+"""Numbers for the tables in the manuscript appendices."""
 
 import numpy as np
 from scipy.integrate import quad
@@ -6,7 +6,7 @@ from scipy.special import roots_legendre
 
 from . import response
 from .dirac_termination import wall_drag
-from .edge_estimates import ENTHALPY, slip, wall_share, zigzag
+from .edge_estimates import ENTHALPY, THERMAL_NM_K, slip, wall_share, zigzag
 from .paths import DATA, read_json, write_json
 
 
@@ -15,15 +15,6 @@ def activation():
     x = np.array([10.0, 15, 20, 30])
     spectra = {
         "holographic": response.holographic_stress(),
-        **{
-            label: response.kinetic_stress(ell)
-            for label, ell in (
-                ("1/pi", response.MATCHED),
-                ("1.5", 1.5),
-                ("10", 10),
-                ("100", 100),
-            )
-        },
         "free": response.free_stress,
     }
     values = {
@@ -74,7 +65,7 @@ def short_texture():
 
 
 def graphene():
-    """Estimate slip in micrometres and heat loss for the graphene edges in Table S3."""
+    """Estimate slip in micrometres and heat loss for the graphene edges in the rough-wall table."""
     rows = []
     for c in (1, 0.2, 0.15, 0.1, 0):
         for height, xi in ((1, 10), (3, 20)):
@@ -92,6 +83,62 @@ def graphene():
                     }
                 )
     return rows
+
+
+def sinusoidal_heat():
+    """Estimate heat loss for an 80 nm period and 1 nm ripple height."""
+    attenuation = response.attenuation(response.holographic_stress())
+    k = 2 * np.pi / 80
+    width, lmr = 1.0, 1.5
+    rows = []
+    for temperature in (60, 40):
+        thermal_nm = THERMAL_NM_K / temperature
+        slip_um = 1e-3 / (k**3 * attenuation(k * thermal_nm))
+        viscous_um = np.sqrt(lmr * thermal_nm * 1e-3 / (4 * np.pi))
+        th = np.tanh(width / (2 * viscous_um))
+        lost = 2 * viscous_um / width * th / (1 + slip_um / viscous_um * th)
+        rows.append(
+            {"T_K": temperature, "slip_um": slip_um, "heat_loss_percent": 100 * lost}
+        )
+    return rows
+
+
+def freezeout_convergence():
+    """Compare the drag and activation slope over the intervals used in every control."""
+    data = read_json(DATA / "freezeout_neutral.json")
+    baseline = [rate["delta_over_k"] for rate in data["control_baseline_rates"]]
+    return {
+        "slope_change": {
+            name: max(
+                abs(rate["delta_over_k"] - ref)
+                for rate, ref in zip(result["rates"], baseline, strict=True)
+            )
+            for name, result in data["controls"].items()
+        },
+        "horizon_grid_change": max(row["horizon_grid_change"] for row in data["rows"]),
+        "fit_window_change": max(row["fit_window_change"] for row in data["rows"]),
+    }
+
+
+def axion_convergence():
+    """Compare excess-drag slopes on the same temperature intervals."""
+    from .calculations.axion_freezeout import activation
+
+    data = read_json(DATA / "wall_axion_drag.json")
+    pairs = {pair["x"]: pair for pair in data["main"]["pairs"]}
+    return [
+        {
+            "control": name,
+            "k_over_T_left": rate["x_left"],
+            "k_over_T_right": rate["x_right"],
+            "original": activation(
+                pairs[rate["x_left"]], pairs[rate["x_right"]], "drag"
+            ),
+            "modified": rate["delta_over_k"],
+        }
+        for name, result in data["controls"].items()
+        for rate in result["rates"]
+    ]
 
 
 def resistance():
@@ -117,14 +164,17 @@ def resistance():
 
 
 def generate():
-    """Write the six supplemental table datasets."""
+    """Write the appendix tables to one JSON file."""
     walls = read_json(DATA / "wall-sweeps.json")
     write_json(
-        DATA / "supplement-tables.json",
+        DATA / "tables.json",
         {
             "activation": activation(),
             "edges": short_texture(),
             "graphene": graphene(),
+            "sinusoidal_heat": sinusoidal_heat(),
+            "freezeout_convergence": freezeout_convergence(),
+            "axion_convergence": axion_convergence(),
             "random": walls["random"]["rows"],
             "steep": [row for row in walls["steep"] if row["accepted"]],
             "res": resistance(),

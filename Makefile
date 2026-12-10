@@ -1,8 +1,10 @@
-.DEFAULT_GOAL := help
+.DEFAULT_GOAL := all
 .DELETE_ON_ERROR:
 
 UV ?= uv
 NUMBA_THREADS ?= 4
+DATA_DIR ?= data
+FIGURES_DIR ?= figures
 
 export OPENBLAS_NUM_THREADS := 1
 export VECLIB_MAXIMUM_THREADS := 1
@@ -11,98 +13,95 @@ export NUMBA_NUM_THREADS := $(NUMBA_THREADS)
 export MPLBACKEND := Agg
 export MPLCONFIGDIR := $(CURDIR)/.cache/matplotlib
 export NUMBA_CACHE_DIR := $(CURDIR)/.cache/numba
+export PAPER_DATA_DIR := $(DATA_DIR)
+export PAPER_FIGURES_DIR := $(FIGURES_DIR)
 
 SRC := src/patterned_edges
 CALC := $(SRC)/calculations
-CORE := $(SRC)/cli.py $(SRC)/paths.py
-SOLVER := uv.lock
-NEUTRAL := $(SRC)/response.py $(SOLVER)
-DIRAC := $(SRC)/dirac_termination.py $(SRC)/edge_estimates.py $(SRC)/response.py
-CHARGED_TRANSPORT := $(addprefix $(CALC)/,charged_equilibrium.py charged_transport.py)
-WALL_FIT := $(addprefix $(CALC)/,neutral_channel.py strip_matrix.py)
-STEMS := clean_response freezeout walls response slip dirac_edges wall-axion-drag resolved
-FIG_TARGETS := $(addprefix fig-,$(subst _,-,$(STEMS)))
-DATA_TARGETS := $(addprefix data-,$(subst _,-,$(STEMS)))
-FIGURE_DATA := $(addprefix data/figures/,$(addsuffix .npz,$(STEMS)))
-PDFS := $(addprefix figures/,$(addsuffix .pdf,$(STEMS)))
+PY := $(UV) run --locked --no-sync python
+PAPER := $(UV) run --locked --no-sync textured-edges
 ENV := .venv/.paper-ready
-PAPER := $(UV) run --no-sync patterned-edges
+FIGURE_STEMS := clean_response freezeout resolved walls dirac_edges wall-axion-drag
+FIG_TARGETS := $(addprefix fig-,$(subst _,-,$(FIGURE_STEMS))) fig-setup
+DATA_TARGETS := $(addprefix data-,$(subst _,-,$(FIGURE_STEMS)))
+ARRAYS := $(addprefix $(DATA_DIR)/figures/,$(addsuffix .npz,$(FIGURE_STEMS)))
+PDFS := $(addprefix $(FIGURES_DIR)/,$(addsuffix .pdf,setup $(FIGURE_STEMS)))
+REPORTS := neutral-spectrum.npz freezeout_neutral.json wall_axion_drag.json strong_walls.json \
+	incoherent_modulus.json wall-sweeps.json planar_response.json spectrum_mu0p01.json \
+	fixed_density_crossing.json strip_wall_matrix.json
+RAW := $(addprefix $(DATA_DIR)/,$(REPORTS))
 
-.PHONY: help sync all figures data tables quoted-numbers $(FIG_TARGETS) $(DATA_TARGETS)
+.PHONY: help all figures data tables quoted-numbers recompute sync $(FIG_TARGETS) $(DATA_TARGETS)
 
 help:
-	@printf '%s\n' 'make figures        Build all eight figure PDFs and their data' \
-		'make data           Build figure arrays, supplement tables, and quoted numbers' \
-		'make all            Build all data and PDFs' \
-		'make tables         Build the six supplemental table datasets' \
-		'make quoted-numbers Write the numerical checks quoted in the paper' \
-		'make sync           Set up the locked Python environment' \
-		'Figure targets' '  $(FIG_TARGETS)' \
-		'Data-only targets' '  $(DATA_TARGETS)'
+	@printf '%s\n' 'make all          Build the manuscript figures, their arrays, and the table data' \
+		'make figures      Build the seven manuscript PDFs' \
+		'make data         Build figure arrays, tables, and numerical checks' \
+		'make recompute    Repeat the simulations and draw the figures from the new results' \
+		'Figure targets' '  $(FIG_TARGETS)' 'Data-only targets' '  $(DATA_TARGETS)'
 
 all: data figures
 figures: $(PDFS)
-data: $(FIGURE_DATA) tables quoted-numbers
-tables: data/supplement-tables.json
-quoted-numbers: data/quoted-numbers.txt
+data: $(RAW) $(ARRAYS) tables quoted-numbers
+tables: $(DATA_DIR)/tables.json
+quoted-numbers: $(DATA_DIR)/quoted-numbers.txt
 sync: $(ENV)
+recompute:
+	$(MAKE) RECOMPUTE=1 DATA_DIR=data/recomputed FIGURES_DIR=figures/recomputed all
 
-$(ENV): Makefile pyproject.toml .python-version $(SOLVER)
+$(ENV): pyproject.toml uv.lock .python-version
 	$(UV) sync --locked
 	@touch $@
 
-define figure_targets
-fig-$(subst _,-,$(1)): figures/$(1).pdf
-data-$(subst _,-,$(1)): data/figures/$(1).npz
+PLOT_STYLE := scripts/style.py scripts/revtex.py $(SRC)/paths.py uv.lock
+PLOT_DATA := $(wildcard $(SRC)/*.py) uv.lock
+
+fig-setup: $(FIGURES_DIR)/setup.pdf
+$(FIGURES_DIR)/setup.pdf: scripts/setup.py $(PLOT_STYLE) | $(ENV)
+	$(PY) scripts/setup.py
+
+define figure
+fig-$(subst _,-,$(1)): $(FIGURES_DIR)/$(1).pdf
+data-$(subst _,-,$(1)): $(DATA_DIR)/figures/$(1).npz
+
+$(FIGURES_DIR)/$(1).pdf: scripts/$(subst -,_,$(1)).py $(PLOT_STYLE) $(DATA_DIR)/figures/$(1).npz | $(ENV)
+	$$(PY) scripts/$(subst -,_,$(1)).py
+
+$(DATA_DIR)/figures/$(1).npz: $$(PLOT_DATA) | $(ENV)
+	$$(PAPER) figure-data $(1)
 endef
-$(foreach stem,$(STEMS),$(eval $(call figure_targets,$(stem))))
+$(foreach stem,$(FIGURE_STEMS),$(eval $(call figure,$(stem))))
 
-.SECONDEXPANSION:
-figures/%.pdf: data/figures/%.npz scripts/$$(subst -,_,$$*).py scripts/style.py scripts/revtex.py | $(ENV)
-	$(UV) run --no-sync python scripts/$(subst -,_,$*).py
+$(DATA_DIR)/figures/clean_response.npz $(DATA_DIR)/figures/freezeout.npz: $(addprefix $(DATA_DIR)/,neutral-spectrum.npz freezeout_neutral.json)
+$(DATA_DIR)/figures/walls.npz: $(addprefix $(DATA_DIR)/,neutral-spectrum.npz wall-sweeps.json strong_walls.json)
+$(DATA_DIR)/figures/wall-axion-drag.npz: $(DATA_DIR)/wall_axion_drag.json
+$(DATA_DIR)/figures/resolved.npz: $(addprefix $(DATA_DIR)/,planar_response.json strip_wall_matrix.json fixed_density_crossing.json)
 
-data/figures/%.npz: $(CORE) $(SRC)/plot_data.py $(SRC)/ripple_inverse.py $(NEUTRAL) $(DIRAC) | $(ENV)
-	$(PAPER) figure-data $*
-
-data/figures/clean_response.npz: data/neutral-spectrum.npz data/freezeout_neutral.json
-data/figures/freezeout.npz: data/neutral-spectrum.npz data/freezeout_neutral.json
-data/figures/walls.npz: data/neutral-spectrum.npz data/wall-sweeps.json data/strong_walls.json
-data/figures/response.npz data/figures/slip.npz: data/neutral-spectrum.npz
-data/figures/wall-axion-drag.npz: data/wall_axion_drag.json
-data/figures/resolved.npz: data/planar_response.json data/strip_wall_matrix.json data/fixed_density_crossing.json
-
-data/neutral-spectrum.npz: $(CORE) $(NEUTRAL) | $(ENV)
-	$(PAPER) calculate neutral-spectrum
-
-data/freezeout_neutral.json: data/neutral-spectrum.npz $(CORE) $(CALC)/freezeout.py $(WALL_FIT) $(SOLVER) | $(ENV)
-	$(PAPER) calculate mirror-freezeout
-
-data/wall_axion_drag.json: data/freezeout_neutral.json $(CORE) $(CALC)/axion_freezeout.py $(WALL_FIT) $(SOLVER) | $(ENV)
-	$(PAPER) calculate wall-axion
-
-data/strong_walls.json: $(CORE) $(CALC)/mechanical_slip.py | $(ENV)
-	$(PAPER) calculate classical-walls
-
-data/incoherent_modulus.json: $(CORE) $(addprefix $(CALC)/,incoherent_modulus.py neutral_weyl_regular.py neutral_weyl_nonlinear.py) $(SOLVER) | $(ENV)
-	$(PAPER) calculate incoherent-modulus
-
-data/wall-sweeps.json: data/neutral-spectrum.npz data/strong_walls.json data/incoherent_modulus.json $(CORE) $(CALC)/wall_sweeps.py $(WALL_FIT) $(SOLVER) | $(ENV)
-	$(PAPER) calculate wall-sweeps
-
-data/planar_response.json: $(CORE) $(CALC)/charged_spectrum.py $(SOLVER) | $(ENV)
-	$(PAPER) calculate charged-spectrum
-
-data/spectrum_mu0p01.json: $(CORE) $(CALC)/charged_spectrum.py $(SOLVER) | $(ENV)
-	$(PAPER) calculate near-neutral-spectrum
-
-data/fixed_density_crossing.json: $(CORE) $(CALC)/fixed_density.py $(CHARGED_TRANSPORT) $(SOLVER) | $(ENV)
-	$(PAPER) calculate fixed-density
-
-data/strip_wall_matrix.json: data/fixed_density_crossing.json data/planar_response.json $(CORE) $(CALC)/strip_matrix.py $(CHARGED_TRANSPORT) $(SOLVER) | $(ENV)
-	$(PAPER) calculate charged-wall-matrix
-
-data/supplement-tables.json: data/neutral-spectrum.npz data/wall-sweeps.json data/fixed_density_crossing.json $(CORE) $(SRC)/tables.py $(DIRAC) | $(ENV)
+$(DATA_DIR)/tables.json: $(RAW) $(PLOT_DATA) $(CALC)/axion_freezeout.py | $(ENV)
 	$(PAPER) calculate tables
 
-data/quoted-numbers.txt: data/neutral-spectrum.npz data/wall-sweeps.json data/fixed_density_crossing.json data/spectrum_mu0p01.json data/incoherent_modulus.json $(CORE) $(SRC)/quoted_numbers.py $(DIRAC) | $(ENV)
+$(DATA_DIR)/quoted-numbers.txt: $(RAW) $(PLOT_DATA) | $(ENV)
 	$(PAPER) calculate quoted-numbers
+
+ifeq ($(RECOMPUTE),1)
+CALCULATIONS := $(PLOT_DATA) $(wildcard $(CALC)/*.py)
+
+define calculate
+$(DATA_DIR)/$(1): $$(addprefix $(DATA_DIR)/,$(3)) $$(CALCULATIONS) | $(ENV)
+	$$(PAPER) calculate $(2)
+endef
+$(eval $(call calculate,neutral-spectrum.npz,neutral-spectrum))
+$(eval $(call calculate,freezeout_neutral.json,mirror-freezeout,neutral-spectrum.npz))
+$(eval $(call calculate,wall_axion_drag.json,wall-axion,freezeout_neutral.json))
+$(eval $(call calculate,strong_walls.json,classical-walls))
+$(eval $(call calculate,incoherent_modulus.json,incoherent-modulus))
+$(eval $(call calculate,wall-sweeps.json,wall-sweeps,neutral-spectrum.npz strong_walls.json incoherent_modulus.json))
+$(eval $(call calculate,planar_response.json,charged-spectrum))
+$(eval $(call calculate,spectrum_mu0p01.json,near-neutral-spectrum))
+$(eval $(call calculate,fixed_density_crossing.json,fixed-density))
+$(eval $(call calculate,strip_wall_matrix.json,charged-wall-matrix,fixed_density_crossing.json planar_response.json))
+else
+$(RAW): $(DATA_DIR)/%: paper-data/%
+	@mkdir -p $(@D)
+	@tmp=$$(mktemp "$@.XXXXXX") && trap 'rm -f "$$tmp"' EXIT && cp "$<" "$$tmp" && mv "$$tmp" "$@"
+endif

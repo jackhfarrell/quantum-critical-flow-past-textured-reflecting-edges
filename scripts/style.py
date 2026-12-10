@@ -4,23 +4,17 @@ import numpy as np
 import revtex as rt
 
 from patterned_edges.paths import FIGURE_DATA, FIGURES, staged_file
-from patterned_edges.response import MATCHED
 
-# Set the backend and paper style before pyplot initializes
+# Select the backend before importing pyplot so scripts can run without a display
 rt.apply_style()
 import matplotlib.pyplot as plt
 
-BLUE, ORANGE, GREEN, RED, PURPLE = rt.trace_colors(5)
-MIRROR_LINES = {
-    MATCHED: (ORANGE, "--", r"Dirac$^{*}$, $\ell_{\mathrm{mfp}}T=1/\pi$"),
-    10: (GREEN, (0, (4, 2)), r"Dirac, $\ell_{\mathrm{mfp}}T=10$"),
-    100: (RED, (0, (1.2, 2)), r"Dirac, $\ell_{\mathrm{mfp}}T=100$"),
-}
-OPEN = {"ls": "none", "mfc": "white", "mew": 1.1, "ms": 4.8, "zorder": 5}
+BLUE, ORANGE, GREEN = rt.trace_colors(3)
+OPEN = {"ls": "none", "mfc": "white", "zorder": 5}
 
 
 def save(fig, name):
-    """Fit the panel and labels to the page and write figures/<name>.pdf."""
+    """Fit the labels inside a PDF with the manuscript column width."""
     for ax in fig.axes:
         for spine in ax.spines.values():
             if spine.spine_type == "colorbar":
@@ -34,6 +28,6 @@ def save(fig, name):
 
 
 def load(name):
-    """Read the arrays that `patterned-edges figure-data` saved for one figure."""
+    """Read the arrays that `textured-edges figure-data` saved for one figure."""
     with np.load(FIGURE_DATA / f"{name}.npz", allow_pickle=False) as data:
         return dict(data)

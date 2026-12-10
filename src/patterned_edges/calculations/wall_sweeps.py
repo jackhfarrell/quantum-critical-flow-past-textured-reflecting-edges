@@ -145,7 +145,7 @@ def steep_wall(stress, modulus):
                 )
             checks = read_json(seed.parent / "checks.json")
             if (kT, ka) == (6, 0.9) and not checks["accepted_background"]:
-                # The supplement reports this failed refinement and omits its drag
+                # Keep the failed refinement for the error report and leave its drag out of the comparison
                 rows.append(
                     {
                         "k_over_T": kT,

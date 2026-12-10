@@ -1,1 +1,1 @@
-"""Data and figures for the Letter and supplement."""
+"""Calculations for quantum critical flow past textured reflecting edges."""

@@ -1,30 +1,25 @@
-"""Supplement Fig. S4."""
+"""Plot the straight-wall, ripple, and excess drag with wall axions."""
 
 import revtex as rt
 from style import BLUE, ORANGE, load, plt, save
 
 
 def wall_axion_drag(data):
-    """Use the straight strip to subtract wall drag at each temperature."""
+    """Show the normalized drags and the activation slopes after subtraction."""
     temperature = data["T_over_k"]
 
     fig = plt.figure(figsize=(rt.SINGLE_COLUMN, 3.55))
     top = fig.add_axes([0.19, 0.56, 0.77, 0.41])
     bottom = fig.add_axes([0.19, 0.11, 0.77, 0.39], sharex=top)
-    top.plot(
-        temperature, data["normalized_total"], "-s", color="0.25", mfc="white", ms=4
-    )
+    top.plot(temperature, data["normalized_total"], "-s", color="0.25", mfc="white")
     top.plot(
         temperature,
         data["normalized_straight"],
         "--^",
         color=ORANGE,
         mfc="white",
-        ms=4.5,
     )
-    top.plot(
-        temperature, data["normalized_excess"], "-o", color=BLUE, mfc="white", ms=4
-    )
+    top.plot(temperature, data["normalized_excess"], "-o", color=BLUE, mfc="white")
     top.text(0.086, 0.060, "Rippled wall", color="0.25", ha="center")
     top.text(0.0785, 0.027, "Straight wall", color=ORANGE, ha="left")
     top.text(0.099, 0.017, "Excess", color=BLUE, ha="left")
@@ -33,14 +28,13 @@ def wall_axion_drag(data):
     top.tick_params(labelbottom=False)
 
     midpoint = data["midpoint_T_over_k"]
-    bottom.axhline(0.5, color="0.5", linestyle=":", linewidth=0.9, zorder=0)
+    bottom.axhline(0.5, color="0.5", linestyle=":", linewidth=rt.GUIDE_WIDTH, zorder=0)
     bottom.text(0.0765, 0.5011, "Dirac threshold", color="0.35", va="bottom")
     bottom.plot(
         midpoint,
         data["activation_mirror"],
         "--o",
         color="0.30",
-        ms=6.4,
         mfc="white",
         label="Mirror",
     )
@@ -49,8 +43,6 @@ def wall_axion_drag(data):
         data["activation_excess"],
         "-+",
         color=BLUE,
-        ms=5.5,
-        mew=1.2,
         label="Wall axion",
     )
     bottom.legend(
