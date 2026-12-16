@@ -72,8 +72,8 @@ def apply_style(
     )
 
 
-def trace_colors(n: int, name: str = "deep"):
-    """Use Seaborn's deep palette by default, with flare or rocket for ordered curves."""
+def trace_colors(n: int, name: str = "muted"):
+    """Use Seaborn's muted palette for categorical traces by default."""
     import seaborn as sns
 
     if name not in ("deep", "muted", "flare", "rocket"):
